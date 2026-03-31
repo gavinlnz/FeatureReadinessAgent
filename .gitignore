@@ -1,0 +1,26 @@
+# .NET Core
+bin/
+obj/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Custom IDE and Worktree
+.vscode/
+.worktrees/
+.vs/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Test Data
+data/
+TestData/

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FeatureReadinessAgent/FeatureReadinessAgent.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FeatureReadinessAgent.Tests/FeatureReadinessAgent.Tests.csproj" />
+  </Folder>
+</Solution>
