@@ -1,16 +1,13 @@
-using FeatureReadinessAgent.Agents;
 using FeatureReadinessAgent.Configuration;
 using FeatureReadinessAgent.Observability;
-using FeatureReadinessAgent.Resilience;
+using FeatureReadinessAgent.Orchestration;
 using Microsoft.SemanticKernel;
-using Microsoft.SemanticKernel.ChatCompletion;
-using Microsoft.SemanticKernel.Agents;
 
 try
 {
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine("========================================");
-    Console.WriteLine("   Feature Lookup Agent - Test Harness  ");
+    Console.WriteLine("   Feature Readiness Assessment System  ");
     Console.WriteLine("========================================");
     Console.ResetColor();
 
@@ -27,18 +24,13 @@ try
         .AddGoogleAIGeminiChatCompletion(settings.ModelName, settings.GoogleApiKey)
         .Build();
 
-    // 4. Create Feature Lookup Agent
-    var lookupAgent = FeatureLookupAgentFactory.Create(kernel, settings.DataDirectory);
-    
-    // 5. Initialize Resilience
-    var retryPolicy = RetryPolicies.CreateLlmRetryPolicy(new RetryConfiguration());
+    // 4. Create Orchestrator
+    var orchestrator = new AssessmentOrchestrator(kernel, settings);
 
-    // 6. Test REPL
+    // 5. Test REPL
     Console.WriteLine("Agent initialized successfully.");
     Console.WriteLine("Type a query (or 'exit' to quit):");
     Console.WriteLine("Example: 'Is PLAT-1523 ready for production?'\n");
-
-    var chatHistory = new ChatHistory();
 
     while (true)
     {
@@ -49,31 +41,40 @@ try
         
         if (string.IsNullOrWhiteSpace(input)) continue;
         if (input.Trim().ToLowerInvariant() is "exit" or "quit") break;
-
-        chatHistory.AddUserMessage(input);
         
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.Write("Agent: ");
+        Console.WriteLine("System: Assessing...");
         Console.ResetColor();
 
         try
         {
-            await retryPolicy.ExecuteAsync(async () => 
+            var state = await orchestrator.RunAssessmentAsync(input);
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("\n--- Assessment Results ---");
+            Console.ResetColor();
+
+            if (!string.IsNullOrEmpty(state.Error))
             {
-                await foreach (var message in lookupAgent.InvokeAsync(chatHistory))
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Error: {state.Error}");
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.WriteLine($"Feature ID: {state.FeatureId}");
+                Console.WriteLine($"JIRA Key: {state.FeatureKey}");
+                Console.WriteLine($"Stage: {state.CurrentStage}");
+                Console.WriteLine($"Target Env: {state.TargetEnvironment}");
+                Console.WriteLine("\nCoordinator Response:\n");
+                
+                var coordinatorLog = state.ConversationLog.FirstOrDefault(l => l.StartsWith("Coordinator Agent:"));
+                if (coordinatorLog != null)
                 {
-                    // In the newer Agent framework, message is an AgentResponseItem<ChatMessageContent>
-                    // We extract the message for clean console printing.
-                    if (message is AgentResponseItem<ChatMessageContent> agentResponse)
-                    {
-                        Console.WriteLine(agentResponse.Message.Content);
-                    }
-                    else
-                    {
-                        Console.WriteLine(message?.ToString() ?? string.Empty);
-                    }
+                    var responseText = coordinatorLog.Substring("Coordinator Agent:".Length).Trim();
+                    Console.WriteLine(responseText);
                 }
-            });
+            }
         }
         catch (Exception ex)
         {

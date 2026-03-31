@@ -1,3 +1,5 @@
+using FeatureReadinessAgent.Models;
+
 namespace FeatureReadinessAgent.State;
 
 /// <summary>
@@ -13,5 +15,9 @@ public class FeatureReadinessState
     public string? Error { get; set; }
 
     // Assessment results (populated by Coordinator in later steps)
-    public string? Decision { get; set; }            // "go", "no_go", "go_with_risks"
+    public DeploymentDecision? Decision { get; set; }
+    public CriteriaAssessment? CriteriaAssessment { get; set; }
+
+    // Log of human-readable messages tracking workflow progress
+    public List<string> ConversationLog { get; set; } = new();
 }

@@ -29,6 +29,12 @@
     <None Update="Agents\Prompts\FEATURE_LOOKUP_SYSTEM.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Agents\Prompts\COORDINATOR_SYSTEM.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Agents\Prompts\DECISION_FRAMEWORK.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
 

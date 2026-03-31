@@ -1,15 +1,15 @@
-# Feature Readiness Assessment Implementation Plan (Python)
+# Feature Readiness Assessment Implementation Plan (.NET/Semantic Kernel)
 
 ## Overview
 
-Python implementation of the Feature Readiness Assessment System. See [DESIGN.md](DESIGN.md) for more about **what** this system does and **why** design decisions were made.
+C# .NET 10 implementation of the Feature Readiness Assessment System. See [DESIGN.md](DESIGN.md) for more about **what** this system does and **why** design decisions were made.
 
-This document covers **how** to build the agent in Python - specific packages, project structure, testing approach, and implementation details.  
+This document covers **how** to build the agent in C# - specific packages, project structure, testing approach, and implementation details.  
 
 ## Implementation Goals
 
-- Clear, readable Python code that shows exactly what's happening
-- Multi-provider support (Anthropic, OpenRouter, Ollama, etc)
+- Clear, readable C# .NET code that shows exactly what's happening
+- Multi-provider support (starting with Gemini)
 - OpenTelemetry observability
 - Context window management
 - Retry mechanism with exponential backoff
@@ -19,14 +19,12 @@ This document covers **how** to build the agent in Python - specific packages, p
 
 ## Implementation Constitution
 
-- Clear, readable Python code that shows exactly what's happening
-- For interfaces, use Protocol, and DO NOT use an ABC
-- Place unit tests in the folder as the code under test
-- Unit tests have a `_test.py` suffix and DO NOT have a `test_` prefix
-- The `/tests` folder should only contain integration tests and common test assets
-- When you're running tests and Python scripts, remember that the `python` binary is in the virtual environment
-- Use `uv venv` to create the venv and `uv add` when adding dependencies
-- Never use `pip` or `uv pip` and never create `requirements.txt`
+- Clear, readable C# .NET code that shows exactly what's happening
+- Use standard .NET dependency injection and abstraction (Interfaces)
+- Place tests in the test project mirroring the source structure
+- Use standard xUnit testing practices
+- Use standard `dotnet` tools for dependencies
+- Maintain zero build warnings and follow EN-NZ spelling conventions
 
 ## Implementation Steps
 
@@ -34,15 +32,12 @@ The recommended order of implementation is defined in [STEPS.md](STEPS.md). The 
 
 ## Technology Stack
 
-- **Python 3.13.9** with async/await
-- **uv** for dependency and venv management
-- **OpenRouter** as the LLM provider
-- **LangGraph** as the agentic framework
-- **httpx** for HTTP client (async, HTTP/2 support)
-- **OpenTelemetry SDK** for traces and metrics
-- **pydantic** for configuration settings and validation
-- **pytest** + **pytest-asyncio** for testing
-- **respx** for mocking httpx in tests
+- **C# .NET 10** with async/await
+- **Semantic Kernel** as the agentic framework
+- **Google Gemini** as the LLM provider
+- **OpenTelemetry** for traces and metrics (exported to Langfuse)
+- **Polly** for resilience (retries, timeouts)
+- **xUnit** for testing
 
 <instructions_for_ai_assistant>
 Read @DESIGN.md and @STEPS.md. Complete the rest of this document with implementation steps that align to these design principles. The design allows for flexibility in certain areas. When you have multiple options, ask the user what their preference is - do not make assumptions or fundamental design decisions on your own.
